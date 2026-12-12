@@ -1,0 +1,30 @@
+name: Publish APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK artifact from the v2 build
+        uses: actions/download-artifact@v4
+        with:
+          name: zalith-html-v2-debug-arm64
+          run-id: 48932815894
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: out
+
+      - name: Show files
+        run: ls -lh out
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete h5-v2 --yes 2>/dev/null || true
+          gh release create h5-v2 out/*.apk --title "H5 APK v2" --notes "HTML wallpaper viewport fix (generic)"
