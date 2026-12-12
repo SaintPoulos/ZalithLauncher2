@@ -11,6 +11,9 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
       - name: Download APK artifact from the v2 build
         uses: actions/download-artifact@v4
         with:
@@ -26,5 +29,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete h5-v2 --yes 2>/dev/null || true
+          gh release delete h5-v2 --yes --cleanup-tag 2>/dev/null || true
           gh release create h5-v2 out/*.apk --title "H5 APK v2" --notes "HTML wallpaper viewport fix (generic)"
